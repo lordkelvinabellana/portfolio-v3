@@ -8,7 +8,7 @@ const chapters = [
     period: "2026 – Present",
     label: "Operations systems and video",
     description:
-      "As Ops & Automation Assistant at Penguin Ops and Systems Implementation Associate at Stakra, I build the systems agencies and small businesses run on: a client portal for a talent agency, a weekly scorecard rebuilt from source data, 38-node client onboarding from one form, and a salon operations app. Alongside that I edit VSLs, short-form ads and testimonials, with a brand system that keeps every piece consistent.",
+      "As Ops & Automation Assistant at Penguin Ops, and before that Systems Implementation Associate at Stakra, I build the systems agencies and small businesses run on: a client portal for a talent agency, a weekly scorecard rebuilt from source data, 38-node client onboarding from one form, and a salon operations app. Alongside that I make animated shorts for my own YouTube channel, In This Skin, with a Claude skill I built from scratch.",
   },
   {
     period: "Jul 2023 – Dec 2025",

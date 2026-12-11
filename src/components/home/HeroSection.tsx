@@ -64,8 +64,8 @@ export function HeroSection({ workflowCount, visitorCount }: { workflowCount: nu
             </h1>
 
             <p data-reveal data-hero-item className="quiet-text mt-5 max-w-[58ch] text-lg leading-8">
-              I build client portals, scorecards and onboarding automation for agencies and growing brands, and I edit VSLs and <span className="whitespace-nowrap">short-form</span>{" "}
-              ads with AI, on-brand from the first frame to the last.
+              I build client portals, scorecards and onboarding automation for agencies and growing brands, and I make animated <span className="whitespace-nowrap">short-form</span>{" "}
+              videos with AI for my own YouTube channel.
             </p>
 
             <div data-reveal data-hero-item className="mt-7 flex flex-wrap items-center gap-3">
@@ -88,7 +88,7 @@ export function HeroSection({ workflowCount, visitorCount }: { workflowCount: nu
               {[
                 ["3+ years", "shipping software"],
                 [String(workflowCount), "n8n workflows built"],
-                ["35-minute", "VSL for Clipt"],
+                ["58 videos", "on my YouTube channel"],
                 ...(!visitorCount ? [] : [[visitorCount.toLocaleString("en-US"), visitorCount === 1 ? "visitor so far" : "visitors so far"]]),
               ].map(([figure, label]) => (
                 <li key={label}>

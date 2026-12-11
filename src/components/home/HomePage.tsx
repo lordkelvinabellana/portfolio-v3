@@ -8,22 +8,18 @@ import { HeroSection } from "./HeroSection";
 import { OutputReel } from "./OutputReel";
 import { ProcessSteps } from "./ProcessSteps";
 import { ServiceShowcase } from "./ServiceShowcase";
-import { EditTimeline } from "@/components/video/EditTimeline";
 import { WorkflowCanvas } from "@/components/automation/WorkflowCanvas";
 import { automations } from "@/data/automations";
 import { getWorkflow } from "@/data/workflows";
-import Image from "next/image";
 
 const pick = (slugs: string[]) =>
   slugs.map((slug) => getProjectCaseStudy(slug)).filter((p): p is ProjectCaseStudy => Boolean(p));
 
 const SYSTEMS = pick(["talent-agency-client-portal", "ad-agency-scorecard", "google-ads-agency-operations"]);
 const PERSONAL = pick(["hatstand", "portably", "concept-redesigns"]);
-const VSL = getProjectCaseStudy("clipt-vsl");
 const PULSE = getWorkflow("weekly-pulse");
-const ADS = getProjectCaseStudy("clipt-short-form-ads-testimonials");
 const SHORTS = getProjectCaseStudy("in-this-skin-animation-skill");
-const HOME_PHASES = ["penguin-ops", "stakra", "clipt", "retail-group", "flexiwork", "ardexa", "clix", "alphaus"]
+const HOME_PHASES = ["penguin-ops", "stakra", "retail-group", "flexiwork", "ardexa", "clix", "alphaus"]
   .map((slug) => experiencePhases.find((p) => p.slug === slug))
   .filter((p): p is (typeof experiencePhases)[number] => Boolean(p));
 
@@ -57,8 +53,6 @@ function SectionHeader({
 }
 
 export function HomePage({ visitorCount }: { visitorCount: number | null }) {
-  const vslVideo = VSL?.videos?.[0];
-
   return (
     <>
       <HeroSection workflowCount={automations.length} visitorCount={visitorCount} />
@@ -74,112 +68,54 @@ export function HomePage({ visitorCount }: { visitorCount: number | null }) {
         </div>
       </section>
 
-      {/* ── Video work ── */}
-      {VSL && ADS && vslVideo && (
+      {/* ── Video work: my own YouTube channel ── */}
+      {SHORTS && (
         <section id="video">
           <div className="site-container">
-            <div className="mb-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-              <FadeIn>
-                <div className="max-w-xl">
-                  <h2 className="home-heading">
-                    <span className="whitespace-nowrap">AI-edited</span> VSLs and ads that stay <span className="whitespace-nowrap">on-brand</span>
-                  </h2>
-                  <p className="quiet-text mt-4 text-base leading-7">
-                    Edited for Clipt, a mobile foot-care training company: the full <span className="whitespace-nowrap">35-minute</span> sales video, vertical ads and nurse testimonials. AI does the heavy lifting in a workflow I built. I plan each piece, set the brand rules and check every cut before it ships.
-                  </p>
-                  <ul className="mt-6 space-y-3 text-sm leading-6">
-                    {[
-                      "AI cleanup from the transcript: retakes, fillers and long pauses out, repeated lines tracked across the whole script",
-                      "Motion graphics built in code with AI, in Clipt's brand and timed to what the speaker says",
-                      "Colour and loudness measured, not guessed, with sound mixed under the voice",
-                      "Every cut reviewed by me against brand rules written down once, so the next VSL or ad matches the last",
-                    ].map((line) => (
-                      <li key={line} className="flex gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--coral-fg)]" aria-hidden="true" />
-                        <span className="quiet-text">{line}</span>
-                      </li>
-                    ))}
-                  </ul>
+            <FadeIn>
+              <div className="max-w-2xl">
+                <h2 className="home-heading">
+                  Animated shorts for my own <span className="whitespace-nowrap">YouTube channel</span>
+                </h2>
+                <p className="quiet-text mt-4 text-base leading-7">
+                  In This Skin: 58 videos and more than 41,000 views since October. I wrote my whole method into a Claude skill I <span className="whitespace-nowrap">built from scratch</span>, from sourced research to the final loudness check, and every note I gave it became a rule. Each part now comes out polished and in the same style, in flat 2D or in 3D.
+                </p>
+                <ul className="mt-6 space-y-3 text-sm leading-6">
+                  {[
+                    "Every fact on screen has a source in the script",
+                    "One rig per character, drawn in code, so a character looks the same in every part",
+                    "Narration in my own cloned voice, with the sound and music mixed under it",
+                    "I sign off the words, the look and the finished part before anything goes up",
+                  ].map((line) => (
+                    <li key={line} className="flex gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--coral-fg)]" aria-hidden="true" />
+                      <span className="quiet-text">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
                   <Link
-                    href={`/work/${VSL.slug}`}
-                    className="focusable mt-6 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary transition-colors hover:text-foreground"
+                    href={`/work/${SHORTS.slug}`}
+                    className="focusable inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary transition-colors hover:text-foreground"
                   >
-                    See the VSL case study <ArrowRight className="h-3.5 w-3.5" />
+                    See how the skill works <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </div>
-              </FadeIn>
-              <FadeIn delay={80}>
-                <EditTimeline />
-              </FadeIn>
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-              <FadeIn spring>
-                <div className="panel overflow-hidden rounded-xl">
-                  <video
-                    src={vslVideo.src}
-                    poster={vslVideo.poster}
-                    controls
-                    playsInline
-                    preload="none"
-                    className="aspect-video w-full bg-secondary object-cover"
-                  >
-                    {vslVideo.title}
-                  </video>
-                </div>
-                <p className="muted-text mt-2 text-xs">{vslVideo.note}</p>
-              </FadeIn>
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
-                {VSL.screenshots.slice(1, 3).map((src, i) => (
-                  <FadeIn key={src} delay={60 + i * 60}>
-                    <div className="panel relative aspect-video overflow-hidden rounded-xl">
-                      <Image src={src} alt="A frame from the Clipt sales video" fill sizes="(min-width: 1024px) 30vw, 50vw" className="object-cover" />
-                    </div>
-                  </FadeIn>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-16">
-              <FadeIn>
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <h3 className="text-lg font-semibold">Short-form ads and testimonials</h3>
-                  <Link
-                    href={`/work/${ADS.slug}`}
-                    className="focusable inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary hover:text-foreground"
-                  >
-                    See the ads case study <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </FadeIn>
-              <FadeIn>
-                <OutputReel videos={ADS.videos ?? []} href={`/work/${ADS.slug}`} />
-              </FadeIn>
-            </div>
-
-            {SHORTS && (
-              <div className="mt-16 grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-12">
-                <FadeIn>
-                  <div className="max-w-xl">
-                    <h3 className="text-lg font-semibold">
-                      Animated shorts from a Claude skill I <span className="whitespace-nowrap text-primary">built from scratch</span>
-                    </h3>
-                    <p className="quiet-text mt-3 text-base leading-7">
-                      My own channel, In This Skin. I wrote my whole method into a Claude skill, from sourced research to the final loudness check, and every note I gave it became a rule. Each part now comes out polished and in the same style, in flat 2D or in 3D.
-                    </p>
-                    <Link
-                      href={`/work/${SHORTS.slug}`}
-                      className="focusable mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary hover:text-foreground"
+                  {SHORTS.demoUrl && (
+                    <a
+                      href={SHORTS.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="focusable inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary transition-colors hover:text-foreground"
                     >
-                      See how the skill works <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </FadeIn>
-                <FadeIn>
-                  <OutputReel videos={SHORTS.videos?.slice(0, 3) ?? []} href={`/work/${SHORTS.slug}`} />
-                </FadeIn>
+                      Watch on YouTube <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
               </div>
-            )}
+            </FadeIn>
+            <FadeIn>
+              <OutputReel videos={SHORTS.videos ?? []} href={`/work/${SHORTS.slug}`} />
+            </FadeIn>
           </div>
         </section>
       )}

@@ -4,7 +4,6 @@ import { experiencePhases } from "@/data/portfolio";
 const KIND: Record<string, "operations" | "video" | "product"> = {
   "penguin-ops": "operations",
   stakra: "operations",
-  clipt: "video",
   "retail-group": "operations",
   flexiwork: "product",
   ardexa: "product",

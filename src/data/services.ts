@@ -29,13 +29,13 @@ export const services: Service[] = [
     key: "video",
     title: "AI video editing",
     summary:
-      "VSLs, short-form ads and testimonials made with an AI editing workflow I built. AI does the heavy lifting; I direct the edit and check every cut against your brand.",
+      "Short-form and long-form video made with an AI workflow I built, proven on my own YouTube channel. AI does the heavy lifting; I direct every part and check every cut.",
     deliverables: [
-      "Long-form VSLs with on-brand motion graphics",
-      "Vertical ads with the hook on screen from the first frame",
-      "Testimonials matched to your brand's look and sound",
+      "Animated Shorts in flat 2D or 3D, vertical at 2K",
+      "Scripts with a source for every fact, narration and captions",
+      "Sound and music mixed under the voice, loudness measured",
     ],
-    proof: "A 35-minute VSL, four ads and two testimonials for Clipt, all from one brand system.",
+    proof: "58 videos and more than 41,000 views on In This Skin, my own YouTube channel.",
     categories: ["Video & Motion"],
   },
   {

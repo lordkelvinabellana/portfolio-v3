@@ -5,7 +5,7 @@ import { WorkGrid, WorkSection } from "@/components/projects/WorkSection";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Case studies in operations systems and automation, VSL and ad editing, and product and web apps.",
+    "Case studies in operations systems and automation, AI video and animation, and product and web apps.",
 };
 
 export default function WorkPage() {

@@ -30,9 +30,9 @@ const CLIPS = [
 ];
 
 const FRAMES = [
-  { src: "/assets/clipt/stills/hero-vsl-panel.jpg", alt: "VSL frame with a brand panel beside the founder" },
-  { src: "/assets/clipt/stills/hero-vsl-two-panels.jpg", alt: "VSL frame with panels on both sides" },
-  { src: "/assets/clipt/stills/hero-vsl-statement.jpg", alt: "VSL full-screen statement" },
+  { src: "/assets/in-this-skin/stills/hero-cicada.jpg", alt: "3D frame from the cicada short on In This Skin" },
+  { src: "/assets/in-this-skin/stills/hero-red-blood-cell.jpg", alt: "2D frame from the red blood cell short on In This Skin" },
+  { src: "/assets/in-this-skin/stills/hero-peso.jpg", alt: "2D frame from the peso short on In This Skin" },
 ];
 
 const KPIS = [
@@ -104,7 +104,7 @@ function EditStage() {
         />
       ))}
       <div data-chip className="show-chip-media absolute top-[6%] left-[4%] flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.625rem] font-semibold">
-        <span className="show-rec size-1.5 rounded-full" /> 4K VSL
+        <span className="show-rec size-1.5 rounded-full" /> YouTube Short
       </div>
       <div className="show-timeline absolute inset-x-[4%] bottom-[5%] h-[27%] rounded-lg px-2 py-1.5">
         <div data-clips className="flex h-[48%] gap-[2px]">

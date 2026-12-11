@@ -472,8 +472,8 @@ export const techGroups: TechGroup[] = [
   {
     label: "Video & Motion",
     items: [
-      { name: "VSL editing", logo: "/assets/logos/timeline.svg" },
-      { name: "Short-form ads", logo: "/assets/logos/timeline.svg" },
+      { name: "YouTube Shorts", logo: "/assets/logos/timeline.svg" },
+      { name: "2D and 3D animation", logo: "/assets/logos/motion.svg" },
       { name: "Motion graphics", logo: "/assets/logos/motion.svg" },
       { name: "Colour grading", logo: "/assets/logos/grade.svg" },
       { name: "CapCut", logo: "/assets/logos/timeline.svg" },
@@ -955,144 +955,6 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
     featured: false,
   },
   {
-    slug: "clipt-vsl",
-    title: "Clipt: Sales Video (VSL)",
-    category: "Video & Motion",
-    overview:
-      "A 35-minute sales video for Clipt, a mobile foot-care training company, cut from hours of 4K footage of its founder. Every section carries on-brand panels timed to what he says, full-screen statements for the big moments, and framing that follows the graphics, so a long video stays easy to watch from start to finish.",
-    businessProblem:
-      "A long sales video only works if people keep watching. Raw founder footage has retakes, long pauses and no visual structure, and generic templates make a brand look like everyone else. Clipt needed the full video plus a steady stream of shorter pieces, all looking like they came from the same company.",
-    role: "AI Video Editor & Motion Graphic Designer · Clipt",
-    contributions: [
-      "Cleaned the raw takes with an AI pass over the transcript: retakes, fillers and mouth clicks removed, pauses tightened, repeated lines tracked across the whole script so nothing is said twice.",
-      "Designed frosted information panels in Clipt's brand style that appear in step with his speech, with framing that follows them: in close beside one panel, wide between two.",
-      "Built full-screen statements, title cards, a coverage map of the United States and Canada, and an animated Clipt logo from the brand's own vector files.",
-      "Built a cold open and a words-behind-the-speaker effect for the lines that need to land hardest.",
-      "Graded colour by measuring each location's footage, and mixed UI sound effects at levels that sit under his voice.",
-      "Built the AI editing workflow behind it: brand rules, a recipe for every format and reusable motion graphics that the AI follows, with me planning each piece and checking every cut, so each new piece comes out consistent and fast.",
-    ],
-    challenges: [
-      "Thirty-five minutes is a long time to hold attention with one speaker in one setting.",
-      "The graphics had to match the brand book exactly and stay calm: no harsh zooms, no fake shadows on the logo, and every element animating out instead of vanishing on a cut.",
-    ],
-    solutions: [
-      "Gave every section a visual job: a panel that builds point by point, a full-screen statement, or a wide two-panel comparison for offers and pricing.",
-      "Wrote the brand and motion rules down once and applied them to every section, so the last block looks like the first.",
-    ],
-    outcomes: [
-      "A complete 35-minute VSL delivered in 4K, with a consistent look across every section.",
-      "The same brand system now drives Clipt's ads, testimonials and title cards.",
-    ],
-    stack: ["AI-assisted editing", "VSL editing", "Motion graphics", "Brand system", "Colour grading", "Sound design", "4K delivery"],
-    screenshots: [
-      "/assets/clipt/stills/vsl-panel.jpg",
-      "/assets/clipt/stills/vsl-two-panels.jpg",
-      "/assets/clipt/stills/vsl-statement.jpg",
-      "/assets/clipt/stills/vsl-booking-panel.jpg",
-    ],
-    videos: [
-      {
-        src: "/assets/clipt/vsl-highlights.mp4",
-        poster: "/assets/clipt/vsl-highlights.jpg",
-        title: "VSL highlights",
-        orientation: "landscape",
-        note: "About a minute from the 35-minute sales video",
-      },
-      {
-        src: "/assets/clipt/vsl-text-behind.mp4",
-        poster: "/assets/clipt/vsl-text-behind.jpg",
-        title: "Words behind the speaker",
-        orientation: "landscape",
-      },
-      {
-        src: "/assets/clipt/vsl-3d-panels.mp4",
-        poster: "/assets/clipt/vsl-3d-panels.jpg",
-        title: "Panels timed to speech",
-        orientation: "landscape",
-      },
-      {
-        src: "/assets/clipt/logo-3d-intro.mp4",
-        poster: "/assets/clipt/logo-3d-intro.jpg",
-        title: "Animated logo intro",
-        orientation: "landscape",
-      },
-    ],
-    relatedExperienceSlug: "clipt",
-    featured: true,
-  },
-  {
-    slug: "clipt-short-form-ads-testimonials",
-    title: "Clipt: Short-Form Ads & Nurse Testimonials",
-    category: "Video & Motion",
-    overview:
-      "Vertical ads (most around 15 seconds) and nurse testimonials for social, built from the same brand system as the sales video. The headline is on screen from the first frame, zooms ease onto the stressed words, and branded cards appear exactly when the speaker says them.",
-    businessProblem:
-      "Short ads live or die in the first second, and testimonials shot on a phone rarely match the brand's look. Each piece had to start strong, stay on the speaker's face, and look like it came from the same company as the sales video.",
-    role: "AI Video Editor & Motion Graphic Designer · Clipt",
-    contributions: [
-      "Cut four vertical ads from the client's ad guide, finding each quoted line in the 4K camera originals and reframing to 9:16 on the face.",
-      "Added half-second eased zooms on stressed words with the face held in place, about one every 10 to 12 seconds, each with a soft whoosh.",
-      "Edited two nurse testimonials with a branded card under the chin timed to their words, the Clipt Verified badge, and each name with its credential.",
-      "Matched colour and loudness to the sales video, and left captions off the master so they can be styled last for each platform.",
-      "Designed a 16-effect motion graphics kit in Clipt's brand for the ads to draw from: kinetic hooks, giant captions, a gravity drop, an editing timeline, a grade slider, reel and comment mockups, and comment calls to action, all joined by one continuous camera move and built in code with AI.",
-    ],
-    challenges: [
-      "Snap zooms read as harsh and frequent moves read as shaky; the right pace had to be found by testing.",
-      "Phone audio and lighting vary between testimonials.",
-    ],
-    solutions: [
-      "Settled on sparse, eased zooms (one per 10 to 12 seconds) after reviewing test cuts, and made that the standard for every ad.",
-      "Measured each clip's colour and levels against the sales video instead of grading by eye.",
-    ],
-    outcomes: [
-      "Four ads and two testimonials cut at 2K (1440 × 2560), consistent with the sales video's look.",
-      "New ads start from the same brand recipe, so the fifth ad follows the same standard as the first.",
-    ],
-    stack: ["AI-assisted editing", "Short-form ads", "Vertical video", "Motion graphics", "Colour grading", "Sound design", "CapCut"],
-    screenshots: [],
-    videos: [
-      {
-        src: "/assets/clipt/ad-keep-your-hospital-role.mp4",
-        poster: "/assets/clipt/ad-keep-your-hospital-role.jpg",
-        title: "Keep your hospital role",
-        orientation: "portrait",
-      },
-      {
-        src: "/assets/clipt/ad-where-do-you-start.mp4",
-        poster: "/assets/clipt/ad-where-do-you-start.jpg",
-        title: "Where do you start",
-        orientation: "portrait",
-      },
-      {
-        src: "/assets/clipt/ad-more-than-nail-trimming.mp4",
-        poster: "/assets/clipt/ad-more-than-nail-trimming.jpg",
-        title: "More than nail trimming",
-        orientation: "portrait",
-      },
-      {
-        src: "/assets/clipt/ad-manageable-caseload.mp4",
-        poster: "/assets/clipt/ad-manageable-caseload.jpg",
-        title: "Manageable caseload",
-        orientation: "portrait",
-      },
-      {
-        src: "/assets/clipt/testimonial-3d-cards.mp4",
-        poster: "/assets/clipt/testimonial-3d-cards.jpg",
-        title: "Nurse testimonial",
-        orientation: "portrait",
-      },
-      {
-        src: "/assets/clipt/motion-kit.mp4",
-        poster: "/assets/clipt/motion-kit.jpg",
-        title: "Motion graphics kit",
-        orientation: "portrait",
-        note: "16 effects in 40 seconds, pure motion graphics",
-      },
-    ],
-    relatedExperienceSlug: "clipt",
-    featured: true,
-  },
-  {
     slug: "in-this-skin-animation-skill",
     title: "In This Skin: Animated Shorts From a Claude Skill I Built",
     category: "Video & Motion",
@@ -1121,7 +983,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
       "Automatic checks on every part: each voice line against the script, what the camera really shows in each 3D scene, loudness, and caption timing.",
     ],
     outcomes: [
-      "18 shorts live on In This Skin across five series, with a sixth, the red blood cell, starting on 9 November. Each part is just over a minute, vertical at 2K, with captions burned in.",
+      "58 videos on In This Skin since the channel opened on 23 October 2026, Shorts and long-form films, with more than 41,000 views so far. Each Short is just over a minute, vertical at 2K, with captions burned in.",
       "A new series starts from the skill instead of from a blank page, and comes out in the same polished style.",
     ],
     stack: ["Claude skill built from scratch", "2D and 3D animation in code", "Voice cloning", "Sound design", "Research and sourcing", "YouTube Shorts"],
@@ -2019,7 +1881,7 @@ export const experiencePhases: ExperiencePhase[] = [
   {
     slug: "stakra",
     title: "Stakra: Systems Implementation Associate",
-    period: "Jun 2026 – Present",
+    period: "Jun 2026 – Nov 2026",
     summary:
       "Automation and full-stack work for an operations consultancy serving small and growing businesses: client apps, governed automation systems, monitoring, and the technical side of Stakra's own service packages.",
     responsibilities: [
@@ -2039,31 +1901,9 @@ export const experiencePhases: ExperiencePhase[] = [
     relatedProjectSlugs: [],
   },
   {
-    slug: "clipt",
-    title: "Clipt (client): AI Video Editor & Motion Graphic Designer",
-    period: "Oct 2026 – Present",
-    summary:
-      "Client engagement as Clipt's AI video editor and motion graphic designer, and in practice its fractional video production lead: I built the AI editing workflow its videos are made with, from raw founder footage to delivery, set up the brand system behind it, and direct and check every edit of the sales video, ads and testimonials myself.",
-    responsibilities: [
-      "Build and run an AI editing workflow end to end: footage intake, cleanup, cut, graphics, colour, sound and delivery, with my review at every step.",
-      "Set up the brand system: brand rules, reusable motion graphics and a checklist for every format.",
-      "Edit and deliver the 35-minute VSL, vertical ads and nurse testimonials.",
-    ],
-    achievements: [
-      "Delivered the complete VSL in 4K, four vertical ads and two testimonials.",
-      "Turned approved edits into a repeatable system, so new pieces follow the same standard without re-briefing.",
-    ],
-    learnings: [
-      "Consistency comes from writing the brand rules down once and applying them everywhere.",
-      "Restraint keeps a long video watchable: sparse zooms, calm motion, every graphic with a reason.",
-    ],
-    technologies: ["AI-assisted editing", "VSL editing", "Motion graphics", "Colour grading", "Sound design", "CapCut"],
-    relatedProjectSlugs: ["clipt-vsl", "clipt-short-form-ads-testimonials"],
-  },
-  {
     slug: "retail-group",
     title: "Three-Brand Retail Group (client): Automation & Web Developer",
-    period: "Oct 2026 – Present",
+    period: "Oct 2026 – Dec 2026",
     summary:
       "Client engagement for a haircare retail group with online retail, a salon brand and a wholesale business: I audited its automation stack, rebuilt the CEO dashboard and connected it to an approval-first agent system on top of its existing n8n workflows.",
     responsibilities: [

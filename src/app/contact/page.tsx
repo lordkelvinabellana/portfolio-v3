@@ -4,7 +4,7 @@ import { ContactSection } from "@/components/contact/ContactSection";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Hire Lord Kelvin Abellana for operations systems, automation, web apps, or VSL and ad editing, or get his résumé for a role.",
+    "Hire Lord Kelvin Abellana for operations systems, automation, web apps, or video editing, or get his résumé for a role.",
 };
 
 export default function ContactPage() {

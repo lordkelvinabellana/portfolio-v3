@@ -24,7 +24,7 @@ export function ContactSection() {
             <div>
               <h2 className="text-xl font-semibold">Start a project</h2>
               <p className="quiet-text mt-2 text-sm leading-6">
-                Operations systems, automation, web apps, or VSL and ad editing. A few lines on what you need and when is plenty to start.
+                Operations systems, automation, web apps, or video editing. A few lines on what you need and when is plenty to start.
               </p>
             </div>
             <ul className="space-y-2 text-sm">

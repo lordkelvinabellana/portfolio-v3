@@ -21,7 +21,7 @@ const workGroups = [
     tone: "var(--teal-fg)",
     sub: { href: "/automations", label: "n8n workflow gallery" },
   },
-  { href: "/work?service=video", label: "AI video editing", blurb: "VSLs, ads and testimonials, edited with AI", tone: "var(--coral-fg)" },
+  { href: "/work?service=video", label: "AI video editing", blurb: "YouTube Shorts and animation, made with AI", tone: "var(--coral-fg)" },
   { href: "/work?service=product", label: "Product & web apps", blurb: "Web apps, MVPs and SaaS interfaces", tone: "var(--violet-fg)" },
   { href: "/work?service=personal", label: "Personal projects", blurb: "Hatstand, Portably and other things I build", tone: "var(--amber-fg)" },
 ];
