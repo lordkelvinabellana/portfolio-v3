@@ -1,6 +1,5 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
-import { WorkGrid, WorkSection } from "@/components/projects/WorkSection";
+import { WorkSection } from "@/components/projects/WorkSection";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PortfolioProjectsPage() {
-  return (
-    <Suspense fallback={<WorkGrid active="all" />}>
-      <WorkSection />
-    </Suspense>
-  );
+  return <WorkSection />;
 }

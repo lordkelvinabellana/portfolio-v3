@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { projectCaseStudies, type ProjectCaseStudy } from "@/data/portfolio";
 import { serviceFilters, serviceOf, type ServiceFilter } from "@/data/services";
@@ -99,12 +100,18 @@ export function WorkGrid({
   );
 }
 
+/* Reads ?service= into the grid. Kept in its own Suspense boundary so the grid
+   itself is server-rendered and hydrated, not swapped in after load. */
+function FilterFromUrl({ onChange }: { onChange: (key: ServiceFilter) => void }) {
+  const fromUrl = useSearchParams().get("service");
+  useEffect(() => onChange(isFilter(fromUrl) ? fromUrl : "all"), [fromUrl, onChange]);
+  return null;
+}
+
 /* Reads ?service= so links from the home page open the right tab. */
 export function WorkSection({ basePath = "/work" }: { basePath?: string }) {
-  const params = useSearchParams();
-  const fromUrl = params.get("service");
   // The URL is the only source, so links from the header menu switch tabs too.
-  const active: ServiceFilter = isFilter(fromUrl) ? fromUrl : "all";
+  const [active, setActive] = useState<ServiceFilter>("all");
 
   const change = (key: ServiceFilter) => {
     const url = key === "all" ? window.location.pathname : `${window.location.pathname}?service=${key}`;
@@ -112,5 +119,12 @@ export function WorkSection({ basePath = "/work" }: { basePath?: string }) {
     window.history.replaceState(null, "", url);
   };
 
-  return <WorkGrid active={active} onChange={change} basePath={basePath} />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <FilterFromUrl onChange={setActive} />
+      </Suspense>
+      <WorkGrid active={active} onChange={change} basePath={basePath} />
+    </>
+  );
 }

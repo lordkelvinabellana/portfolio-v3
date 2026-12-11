@@ -34,6 +34,8 @@ export type Stage = {
   onFrame: (fn: (dt: number, time: number) => void) => void;
   onResize: (fn: (width: number, height: number) => void) => void;
   requestRender: () => void;
+  /* Optional: return true while nothing on the canvas moves, to skip drawing those frames. */
+  idle?: () => boolean;
   /* Call once the scene is built: compiles its shaders in the background,
      then starts drawing. */
   start: () => Promise<void>;
@@ -107,6 +109,7 @@ export function createStage(
   let frame = 0;
   let last = performance.now();
   let time = 0;
+  let settled = false;
 
   function render() {
     if (!warm || disposed) return;
@@ -133,6 +136,10 @@ export function createStage(
     const ease = 1 - Math.exp(-dt * 4);
     pointer.x += (target.x - pointer.x) * ease;
     pointer.y += (target.y - pointer.y) * ease;
+    // Skip frames while the scene says nothing moves; draw once more as it settles.
+    const idle = stage.idle?.() ?? false;
+    if (idle && settled) return;
+    settled = idle;
     frameFns.forEach((fn) => fn(dt, time));
     render();
   }

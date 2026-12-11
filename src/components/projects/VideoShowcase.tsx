@@ -45,6 +45,8 @@ function VideoFigure({ video, className }: { video: ProjectVideo; className?: st
           controls
           playsInline
           preload="none"
+          // Defers the poster until near the screen in Chromium; other browsers ignore it.
+          {...({ loading: "lazy" } as object)}
           className="h-full w-full bg-secondary object-cover"
         >
           {video.title}

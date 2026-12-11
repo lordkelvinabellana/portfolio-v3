@@ -246,6 +246,30 @@
   }
 }
 
+/* FadeIn.tsx: the entrance runs from first paint, not after hydration. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade-in-spring {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.motion .fade-in {
+  animation: fade-in 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--fade-delay, 0ms) both;
+}
+
+.motion .fade-in-spring {
+  animation-name: fade-in-spring;
+  animation-duration: 420ms;
+}
+
 @keyframes spark-spin {
   from {
     transform: rotateX(14deg) rotateY(0deg);

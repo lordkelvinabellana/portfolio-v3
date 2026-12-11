@@ -16,13 +16,16 @@ const geist = Geist({
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  // Only the 600 headings use it.
+  weight: ["600"],
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Rarely on screen: load it when used instead of on every first paint.
+  preload: false,
 });
 
 const SITE_URL = "https://kelvinabellana.vercel.app";

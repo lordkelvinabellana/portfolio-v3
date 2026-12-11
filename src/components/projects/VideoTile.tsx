@@ -35,6 +35,7 @@ export function VideoTile({
   const ref = useRef<HTMLVideoElement>(null);
   const [hovered, setHovered] = useState(false);
   const [inView, setInView] = useState(false);
+  const [near, setNear] = useState(false);
   const touch = !useMediaQuery("(pointer: fine)", true);
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", false);
 
@@ -47,6 +48,22 @@ export function VideoTile({
     io.observe(el);
     return () => io.disconnect();
   }, [touch]);
+
+  // Posters download even with preload="none"; hold them until the tile is near the screen.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "400px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const playing = !reduced && (active || hovered || (touch && inView));
 
@@ -69,7 +86,7 @@ export function VideoTile({
       <video
         ref={ref}
         src={video.src}
-        poster={video.poster}
+        poster={near ? video.poster : undefined}
         muted
         loop
         playsInline

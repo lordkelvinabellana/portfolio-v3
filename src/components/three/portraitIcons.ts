@@ -169,6 +169,8 @@ export function createPortraitIcons(canvas: HTMLCanvasElement, { reducedMotion }
     peekCall = gsap.delayedCall(1.8, hide);
   }
 
+  // Hidden tiles sit behind the photo: nothing to draw until one is out.
+  stage.idle = () => !out && icons.every((icon) => !icon.group.visible);
   void stage.start();
 
   return {

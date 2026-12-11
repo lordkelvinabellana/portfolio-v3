@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { afterIntro } from "@/lib/intro";
+import { whenIdle } from "@/lib/idle";
 import { cn } from "@/lib/utils";
 import type { PortraitIconsScene } from "@/components/three/portraitIcons";
 
@@ -87,21 +88,25 @@ export function PortraitPop({
       io.observe(root);
     }
 
-    if (canvas) {
-      import("@/components/three/portraitIcons")
-        .then(({ createPortraitIcons }) => {
-          if (cancelled) return;
-          scene = createPortraitIcons(canvas, { reducedMotion: reduced });
-          sceneRef.current = scene;
-        })
-        .catch(() => {});
-    }
+    // The tiles only matter once hovered or peeked: build them in idle time, after the first paint.
+    const cancelIdle = canvas
+      ? whenIdle(() =>
+          import("@/components/three/portraitIcons")
+            .then(({ createPortraitIcons }) => {
+              if (cancelled) return;
+              scene = createPortraitIcons(canvas, { reducedMotion: reduced });
+              sceneRef.current = scene;
+            })
+            .catch(() => {}),
+        1500)
+      : () => {};
 
     const themeObserver = new MutationObserver(() => scene?.refreshColors());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
       cancelled = true;
+      cancelIdle();
       cancelHero();
       io?.disconnect();
       peekCall?.kill();

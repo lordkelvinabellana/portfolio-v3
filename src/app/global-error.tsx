@@ -1,7 +1,7 @@
 "use client";
 
 import NextError from "next/error";
-import posthog from "posthog-js";
+import { startAnalytics } from "@/lib/analytics";
 import { useEffect } from "react";
 
 export default function GlobalError({
@@ -11,7 +11,9 @@ export default function GlobalError({
   reset: () => void;
 }>) {
   useEffect(() => {
-    posthog.captureException(error);
+    startAnalytics()
+      .then((posthog) => posthog?.captureException(error))
+      .catch(() => {});
   }, [error]);
 
   return (
