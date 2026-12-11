@@ -3,7 +3,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { afterIntro } from "@/lib/intro";
 import { whenIdle } from "@/lib/idle";
 import { cn } from "@/lib/utils";
 import type { PortraitIconsScene } from "@/components/three/portraitIcons";
@@ -52,6 +51,7 @@ export function PortraitPop({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<PortraitIconsScene | null>(null);
   const openRef = useRef(false);
+  const hero = entrance === "hero";
 
   useEffect(() => {
     const root = rootRef.current;
@@ -63,7 +63,6 @@ export function PortraitPop({
     let cancelled = false;
     let scene: PortraitIconsScene | null = null;
     let peekCall: gsap.core.Tween | null = null;
-    let cancelHero = () => {};
     let io: IntersectionObserver | null = null;
 
     const enter = () => {
@@ -73,12 +72,16 @@ export function PortraitPop({
       }
       gsap.fromTo(backdrop, { scale: 0.7, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.9, ease: "back.out(1.6)" });
       gsap.fromTo(person, { yPercent: 10, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1, ease: "power3.out", delay: 0.15 });
-      // Show once what hovering does: the tools peek out and tuck back in.
-      peekCall = gsap.delayedCall(1.7, () => !openRef.current && sceneRef.current?.peek());
+      peekSoon();
     };
+    // Show once what hovering does: the tools peek out and tuck back in.
+    function peekSoon() {
+      peekCall = gsap.delayedCall(1.7, () => !openRef.current && sceneRef.current?.peek());
+    }
 
+    // The hero entrance is CSS (.hero-backdrop, .hero-person) and has played from first paint.
     if (entrance === "hero") {
-      cancelHero = afterIntro(enter);
+      if (!reduced) peekSoon();
     } else {
       io = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
@@ -107,7 +110,6 @@ export function PortraitPop({
     return () => {
       cancelled = true;
       cancelIdle();
-      cancelHero();
       io?.disconnect();
       peekCall?.kill();
       themeObserver.disconnect();
@@ -130,9 +132,13 @@ export function PortraitPop({
       onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
       onPointerUp={(e) => e.pointerType !== "mouse" && setOpen(!openRef.current)}
     >
-      <div data-backdrop data-reveal className="portrait-backdrop absolute inset-x-0 bottom-0 aspect-square rounded-full" />
+      <div
+        data-backdrop
+        data-reveal={hero ? undefined : ""}
+        className={cn("portrait-backdrop absolute inset-x-0 bottom-0 aspect-square rounded-full", hero && "hero-backdrop")}
+      />
       {tools && <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute -inset-[35%] h-[170%] w-[170%]" />}
-      <div data-person data-reveal className="absolute inset-0" style={PERSON_MASK}>
+      <div data-person data-reveal={hero ? undefined : ""} className={cn("absolute inset-0", hero && "hero-person")} style={PERSON_MASK}>
         <Image
           src="/assets/profile-cutout.png"
           alt="Lord Kelvin Abellana"

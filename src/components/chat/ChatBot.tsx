@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import { capture, startAnalytics } from "@/lib/analytics";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { endIntro, introPlanned, releaseIntro, startIntro } from "@/lib/intro";
+import { whenIdle } from "@/lib/idle";
 import { cn } from "@/lib/utils";
 import type { BotScene } from "./botScene";
 
@@ -13,7 +13,7 @@ type Message = { role: "user" | "bot"; text: string; error?: boolean };
 type Stored = { sessionId: string; messages: Message[] };
 
 const STORE_KEY = "kelvin-chat";
-const FLOWN_KEY = "kelvin-bot-flown";
+const GREETED_KEY = "kelvin-bot-greeted";
 const SITE = "https://kelvinabellana.vercel.app";
 
 const GREETING: Message = {
@@ -26,39 +26,6 @@ const SUGGESTIONS = [
   "Is Kelvin open to full-time roles?",
   "How do I start a project?",
 ];
-
-const PHI = (1 + Math.sqrt(5)) / 2;
-const SPIRAL_QUARTER_TURNS = 6;
-
-type Point = { x: number; y: number };
-
-/* Chooses a golden spiral from `start` that stays on screen: its pole sits 1/φ
-   of the way to the docked corner (closer in on small screens), turning
-   whichever way keeps the bot in view. */
-function goldenSpiral(start: Point, end: Point, W: number, H: number, bodyPx: number, kClose: number) {
-  type Spiral = { pole: Point; radius: number; angle: number; dir: number; overflow: number };
-  let best: Spiral | null = null;
-  for (const share of [1 / PHI, 0.5, 0.38]) {
-    const pole = { x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share };
-    const radius = Math.hypot(start.x - pole.x, start.y - pole.y);
-    const angle = Math.atan2(start.y - pole.y, start.x - pole.x);
-    for (const dir of [1, -1]) {
-      let overflow = 0;
-      for (let i = 1; i <= 60; i++) {
-        const u = (SPIRAL_QUARTER_TURNS * i) / 60;
-        const shrink = PHI ** -u;
-        const a = angle + dir * u * (Math.PI / 2);
-        const x = pole.x + radius * shrink * Math.cos(a);
-        const y = pole.y + radius * shrink * Math.sin(a);
-        const half = bodyPx * (1 + (kClose - 1) * shrink) * 0.4;
-        overflow = Math.max(overflow, half - x, x + half - W, half - y, y + half - H);
-      }
-      if (!best || overflow < best.overflow) best = { pole, radius, angle, dir, overflow };
-      if (overflow <= 0) return best;
-    }
-  }
-  return best!;
-}
 
 function newSessionId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -86,14 +53,11 @@ export function ChatBot() {
 
   const launcherRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stageRef = useRef<HTMLCanvasElement>(null);
-  const spotRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bubbleRef = useRef<HTMLButtonElement>(null);
   const sceneRef = useRef<BotScene | null>(null);
-  const flightRef = useRef<gsap.core.Timeline | null>(null);
   const openRef = useRef(false);
 
   useEffect(() => {
@@ -106,161 +70,70 @@ export function ChatBot() {
     } catch {}
   }, [stored]);
 
-  /* ── Load the 3D bot. On a first visit it opens the show: a close-up on a
-        full-screen stage, then a golden-spiral flight down to the corner. ── */
+  /* ── Load the 3D bot in idle time. On a visitor's first page view it pops in,
+        waves and says hi in a bubble, so they see they can talk to it. ── */
   useEffect(() => {
     const el = launcherRef.current;
-    const stageCanvas = stageRef.current;
-    const spot = spotRef.current;
-    if (!el || !stageCanvas || !spot) return;
+    if (!el) return;
     const reduced = prefersReducedMotion();
-    const intro = introPlanned() && !reduced;
+    let firstView = false;
+    try {
+      firstView = !sessionStorage.getItem(GREETED_KEY);
+    } catch {}
     let cancelled = false;
     let scene: BotScene | null = null;
-    let stage: BotScene | null = null;
     let startCall: gsap.core.Tween | null = null;
     let moodCall: gsap.core.Tween | null = null;
     let pointerFrame = 0;
 
-    const show = () => gsap.set(el, { autoAlpha: 1 });
-    const letGo = () => {
-      endIntro();
-      releaseIntro();
-    };
+    function sayHi() {
+      try {
+        sessionStorage.setItem(GREETED_KEY, "1");
+      } catch {}
+      setBubble(true);
+    }
 
     function greet(bot: BotScene) {
+      sayHi();
+      if (reduced) return;
       bot.setMood("happy");
       bot.pop();
       bot.wave();
-      setBubble(true);
       moodCall = gsap.delayedCall(1.8, () => bot.setMood("idle"));
     }
 
-    // Any click, key, scroll or touch fast-forwards the intro.
-    function skip() {
-      releaseIntro();
-      flightRef.current?.timeScale(4);
-    }
-    const SKIP_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-    const listenForSkip = (on: boolean) =>
-      SKIP_EVENTS.forEach((type) =>
-        on ? window.addEventListener(type, skip, { passive: true }) : window.removeEventListener(type, skip),
-      );
-
-    function finishIntro(dock: BotScene) {
-      listenForSkip(false);
-      flightRef.current = null;
-      gsap.set([stageCanvas, spot], { autoAlpha: 0 });
-      stage?.dispose();
-      stage = null;
-      letGo();
-      show();
-      greet(dock);
-    }
-
-    function playIntro(dock: BotScene, star: BotScene) {
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const rect = el!.getBoundingClientRect();
-      const end = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      const bodyPx = rect.width * 0.7;
-      const kClose = Math.max(2.4, (0.42 * Math.min(W, H)) / bodyPx);
-      const start = { x: W / 2, y: H * 0.48 };
-      const spiral = goldenSpiral(start, end, W, H, bodyPx, kClose);
-
-      const pos = { x: start.x, y: start.y, k: 0.001 };
-      let prev = { ...start };
-      const apply = () => {
-        star.place(pos.x, pos.y, pos.k);
-        star.setVelocity((pos.x - prev.x) / 22, (pos.y - prev.y) / 22);
-        prev = { x: pos.x, y: pos.y };
-      };
-      const turn = { u: 0 };
-      const along = () => {
-        const shrink = PHI ** -turn.u;
-        const angle = spiral.angle + spiral.dir * turn.u * (Math.PI / 2);
-        pos.x = spiral.pole.x + spiral.radius * shrink * Math.cos(angle);
-        pos.y = spiral.pole.y + spiral.radius * shrink * Math.sin(angle);
-        pos.k = 1 + (kClose - 1) * shrink;
-        apply();
-      };
-
-      apply();
-      gsap.set(stageCanvas, { autoAlpha: 1 });
-      star.setMood("happy");
-      listenForSkip(true);
-
-      flightRef.current = gsap
-        .timeline({ onComplete: () => finishIntro(dock) })
-        .to(spot, { autoAlpha: 1, duration: 0.45, ease: "power1.out" }, 0)
-        // Up close: bursts out of the glow right in front of the visitor, spins, hops and waves.
-        .to(spot!.querySelector("[data-glow]"), { scale: 2.6, autoAlpha: 0, duration: 0.6, ease: "power2.out" }, 0.05)
-        .to(pos, { k: kClose, duration: 0.9, ease: "back.out(1.7)", onUpdate: apply }, 0.1)
-        .add(() => star.spin(), 0.2)
-        .add(() => star.hop(), 1.2)
-        .add(() => star.wave(), 1.65)
-        .add(() => star.setMood("flying"), 2.35)
-        .add(releaseIntro, 2.4)
-        .to(spot, { autoAlpha: 0, duration: 1, ease: "power1.inOut" }, 2.4)
-        // A golden spiral: each quarter turn is 1/φ the size of the one before.
-        .to(turn, { u: SPIRAL_QUARTER_TURNS, duration: 3, ease: "sine.inOut", onUpdate: along }, 2.45)
-        .to(pos, { x: end.x, y: end.y, k: 1, duration: 0.6, ease: "power2.inOut", onUpdate: apply })
-        .add(() => star.setVelocity(0, 0));
-    }
-
-    function arrive() {
+    function arrive(bot: BotScene) {
       gsap.fromTo(el, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: reduced ? 0 : 0.5, ease: "back.out(2)" });
+      if (firstView) moodCall = gsap.delayedCall(reduced ? 0 : 0.5, () => greet(bot));
     }
 
+    // No WebGL: the plain icon button stands in, and still says hi.
     function giveUp() {
       setFallback(true);
-      letGo();
-      show();
+      gsap.set(el, { autoAlpha: 1 });
+      if (firstView) sayHi();
     }
 
     function load() {
       import("./botScene")
-        .then(async ({ createBotScene, pxPerUnit }) => {
-          const dockCanvas = canvasRef.current;
-          if (cancelled || !dockCanvas) return;
-          scene = createBotScene(dockCanvas, { reducedMotion: reduced });
+        .then(({ createBotScene }) => {
+          const canvas = canvasRef.current;
+          if (cancelled || !canvas) return;
+          scene = createBotScene(canvas, { reducedMotion: reduced });
           if (!scene) return giveUp();
           sceneRef.current = scene;
-          if (intro) {
-            try {
-              sessionStorage.setItem(FLOWN_KEY, "1");
-            } catch {}
-            stage = createBotScene(stageCanvas!, { reducedMotion: false, stage: { dockPxPerUnit: pxPerUnit(dockCanvas.clientHeight) } });
-            if (stage) {
-              await Promise.all([scene.ready(), stage.ready()]);
-              if (cancelled) return;
-              if (startIntro()) return playIntro(scene, stage);
-              stage.dispose();
-              stage = null;
-            }
-            // Ready too late for the close-up (or no second WebGL canvas):
-            // let the page go and just pop in and say hi.
-            letGo();
-            const bot = scene;
-            startCall = gsap.delayedCall(0.4, () => {
-              arrive();
-              moodCall = gsap.delayedCall(0.5, () => greet(bot));
-            });
-            return;
-          }
-          startCall = gsap.delayedCall(1.2, arrive);
+          const bot = scene;
+          startCall = gsap.delayedCall(1.2, () => arrive(bot));
         })
         .catch(() => {
           if (!cancelled) giveUp();
         });
     }
 
-    // The intro can't wait for idle time; a returning visitor's bot can.
-    const canIdle = !intro && typeof window.requestIdleCallback === "function";
-    const idle = canIdle ? window.requestIdleCallback(load, { timeout: 2000 }) : window.setTimeout(load, intro ? 0 : 800);
+    const cancelIdle = whenIdle(load, 2000);
 
     function onPointer(e: PointerEvent) {
-      if (!scene || openRef.current || flightRef.current) return;
+      if (!scene || openRef.current) return;
       cancelAnimationFrame(pointerFrame);
       pointerFrame = requestAnimationFrame(() => {
         const rect = el!.getBoundingClientRect();
@@ -272,25 +145,17 @@ export function ChatBot() {
     }
     window.addEventListener("pointermove", onPointer, { passive: true });
 
-    const themeObserver = new MutationObserver(() => {
-      scene?.refreshColors();
-      stage?.refreshColors();
-    });
+    const themeObserver = new MutationObserver(() => scene?.refreshColors());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
       cancelled = true;
-      if (canIdle) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
+      cancelIdle();
       startCall?.kill();
       moodCall?.kill();
-      flightRef.current?.kill();
-      flightRef.current = null;
-      listenForSkip(false);
       cancelAnimationFrame(pointerFrame);
       window.removeEventListener("pointermove", onPointer);
       themeObserver.disconnect();
-      stage?.dispose();
       scene?.dispose();
       sceneRef.current = null;
     };
@@ -356,8 +221,6 @@ export function ChatBot() {
   }, [count, pending]);
 
   const openChat = useCallback(() => {
-    // Clicking the bot mid-flight lands it straight away.
-    flightRef.current?.progress(1);
     setBubble(false);
     setOpen(true);
     sceneRef.current?.pop();
@@ -501,12 +364,6 @@ export function ChatBot() {
           </form>
         </div>
       )}
-
-      {/* Intro stage: a spotlight and a full-screen canvas for the close-up. */}
-      <div ref={spotRef} aria-hidden className="bot-spotlight pointer-events-none invisible fixed inset-0 z-[78]">
-        <span data-glow className="bot-glow" />
-      </div>
-      <canvas ref={stageRef} aria-hidden className="pointer-events-none invisible fixed inset-0 z-[79] h-full w-full" />
 
       <div className="fixed right-3 bottom-3 z-[70] flex items-center gap-1 sm:right-5 sm:bottom-5">
         {bubble && !open && (

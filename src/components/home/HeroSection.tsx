@@ -1,74 +1,40 @@
-"use client";
-
-import { useRef } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { afterIntro } from "@/lib/intro";
 import { PortraitPop } from "./PortraitPop";
 
-/* Headline lines rise out of their masks and the rest follows; the portrait runs its own entrance. */
-function enter(root: HTMLElement) {
-  const title = root.querySelector<HTMLElement>("[data-hero-title]");
-  const items = root.querySelectorAll<HTMLElement>("[data-hero-item]");
-
-  if (title) {
-    gsap.set(title, { autoAlpha: 1 });
-    SplitText.create(title, {
-      type: "lines",
-      mask: "lines",
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 112,
-          duration: 1.1,
-          ease: "expo.out",
-          stagger: 0.085,
-          delay: 0.12,
-        }),
-    });
-  }
-
-  gsap.fromTo(items, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.07, delay: 0.5 });
-}
+const HEADLINE = ["Systems that run", "your business.", "Videos that", "sell it."];
+/* Stagger index for the CSS entrance in globals.css (.hero-line, .hero-item). */
+const step = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
 export function HeroSection({ workflowCount, visitorCount }: { workflowCount: number; visitorCount: number | null }) {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  /* One orchestrated entrance: headline lines rise out of their masks, the
-     rest follows, and the portrait rises into place. On a
-     first visit it waits for the chat bot's close-up to hand over. */
-  useGSAP(
-    (_context, contextSafe) => {
-      if (prefersReducedMotion() || !contextSafe) return;
-      const root = heroRef.current;
-      if (!root) return;
-      return afterIntro(contextSafe(() => enter(root)));
-    },
-    { scope: heroRef },
-  );
-
   return (
     <section className="site-container !pt-8 !pb-10 md:!pt-10 md:!pb-16">
-      <div ref={heroRef}>
+      <div>
         <div className="grid items-center gap-10 max-sm:overflow-x-clip lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-14">
           <div className="max-w-3xl">
-            <p data-reveal data-hero-item className="mb-5 flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+            <p style={step(0)} className="hero-item mb-5 flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
               <span className="status-dot animate-pulse-gentle" aria-hidden="true" />
               Available for client projects and full-time roles
             </p>
 
-            <h1 data-reveal data-hero-title className="display-heading hero-heading">
-              <span className="block">Systems that run</span> <span className="block">your business.</span>{" "}
-              <span className="block">Videos that</span> <span className="block">sell it.</span>
+            <h1 className="display-heading hero-heading">
+              {HEADLINE.map((line, i) => (
+                <Fragment key={line}>
+                  {i > 0 && " "}
+                  <span className="hero-line block" style={step(i)}>
+                    <span className="block">{line}</span>
+                  </span>
+                </Fragment>
+              ))}
             </h1>
 
-            <p data-reveal data-hero-item className="quiet-text mt-5 max-w-[58ch] text-lg leading-8">
+            <p style={step(1)} className="hero-item quiet-text mt-5 max-w-[58ch] text-lg leading-8">
               I build client portals, scorecards and onboarding automation for agencies and growing brands, and I make animated <span className="whitespace-nowrap">short-form</span>{" "}
               videos with AI for my own YouTube channel.
             </p>
 
-            <div data-reveal data-hero-item className="mt-7 flex flex-wrap items-center gap-3">
+            <div style={step(2)} className="hero-item mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/contact"
                 className="focusable inline-flex min-h-11 items-center gap-2 rounded-md border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
@@ -84,7 +50,7 @@ export function HeroSection({ workflowCount, visitorCount }: { workflowCount: nu
             </div>
 
             {/* Proof as one line of text, not stat tiles. Every number is backed by a case study. */}
-            <ul data-reveal data-hero-item className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-5 text-sm">
+            <ul style={step(3)} className="hero-item mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-5 text-sm">
               {[
                 ["3+ years", "shipping software"],
                 [String(workflowCount), "n8n workflows built"],

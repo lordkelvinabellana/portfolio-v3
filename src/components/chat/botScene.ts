@@ -44,8 +44,6 @@ export type BotScene = {
   pop(): void;
   spin(): void;
   hop(): void;
-  /* Stage mode only: centre the bot on (x, y) CSS px at k times its docked size. */
-  place(x: number, y: number, k: number): void;
   /* Resolves once every shader is compiled (off the main thread where the
      browser allows), so the first animated frame doesn't stall. */
   ready(): Promise<void>;
@@ -53,14 +51,8 @@ export type BotScene = {
   dispose(): void;
 };
 
-/* Stage mode renders the bot on a full-screen canvas for the intro. dockPxPerUnit
-   is the docked canvas's scale, so k = 1 matches the docked bot exactly. */
-export type StageOptions = { dockPxPerUnit: number };
-
 const CAMERA_DISTANCE = 8.4;
 const FOV = 30;
-export const pxPerUnit = (canvasHeight: number) =>
-  canvasHeight / (2 * CAMERA_DISTANCE * Math.tan(((FOV / 2) * Math.PI) / 180));
 
 const RING_RADIUS = 1.42;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -82,7 +74,7 @@ function glowTexture() {
 
 export function createBotScene(
   canvas: HTMLCanvasElement,
-  { reducedMotion, stage }: { reducedMotion: boolean; stage?: StageOptions },
+  { reducedMotion }: { reducedMotion: boolean },
 ): BotScene | null {
   let renderer: WebGLRenderer;
   try {
@@ -90,7 +82,7 @@ export function createBotScene(
   } catch {
     return null;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, stage ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = SRGBColorSpace;
@@ -112,7 +104,7 @@ export function createBotScene(
   rim.position.set(-3, 1, -3);
   scene.add(rim);
 
-  /* ── Rig: placer (stage size) → root (bob) → bank (velocity) → gesture → head (gaze) ── */
+  /* ── Rig: placer → root (bob) → bank (velocity) → gesture → head (gaze) ── */
   const placer = new Group();
   const root = new Group();
   const bank = new Group();
@@ -242,23 +234,11 @@ export function createBotScene(
     if (reducedMotion) render();
   }
 
-  const view = { x: 0, y: 0, k: 1 };
-  function applyView() {
-    if (!stage) return;
-    const width = canvas.clientWidth || 1;
-    const height = canvas.clientHeight || 1;
-    // Shift the projection centre onto the bot instead of moving the bot, so
-    // it is drawn exactly as the docked canvas draws it, wherever it is.
-    camera.setViewOffset(width * 2, height * 2, width - view.x, height - view.y, width, height);
-    placer.scale.setScalar((view.k * stage.dockPxPerUnit) / (pxPerUnit(height) * 2));
-  }
-
   function resize() {
     const width = canvas.clientWidth || 1;
     const height = canvas.clientHeight || 1;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    applyView();
     camera.updateProjectionMatrix();
   }
 
@@ -402,13 +382,6 @@ export function createBotScene(
     pop,
     spin,
     hop,
-    place(x, y, k) {
-      view.x = x;
-      view.y = y;
-      view.k = Math.max(0.0001, k);
-      applyView();
-      camera.updateProjectionMatrix();
-    },
     ready: () => compiled,
     refreshColors,
     dispose() {
